@@ -1,7 +1,7 @@
 > [!IMPORTANT]
 > **About this copy: an unofficial hobbyist reference**
 >
-> - **Not an official entry.** I was not part of the Qiskit Fall Fest 2026 @ Ohio State competition. I worked the problems as a hobbyist, with AI assistance from Claude Code (Anthropic), after the November 13, 2026 deadline. Claude Code helped design, write, test, and document the code, notebooks, and slides; I directed and reviewed the work. I am not affiliated with The Quantum Club at Ohio State, The Ohio State University, or IBM.
+> - **Not an official entry.** I was not part of the Qiskit Fall Fest 2026 @ Ohio State competition. I worked the problems as a hobbyist, with AI assistance from Claude Code (Anthropic), after the November 13, 2026 deadline. Claude Code helped design, write, test, and document the code, notebooks, and slides; I directed and reviewed the work. I am not affiliated with The Quantum Club at Ohio State, The Ohio State University, or IBM. I did attend the final day presentations.
 > - **Reference only.** I share it as an example for others who are learning quantum computing.
 > - **No guarantee.** The code, write-ups, and slides may contain errors, including errors introduced with AI assistance. Check anything before you rely on it.
 > - **Not judged.** No one reviewed, judged, or scored these solutions. The "checker" results in this repository come from running the challenge's own `tools/check_submission.py` locally.
