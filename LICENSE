@@ -1,0 +1,44 @@
+MIT License
+
+Copyright (c) 2026 Harold Kimmey
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-------------------------------------------------------------------------------
+Scope of this license
+
+This MIT license covers the code that Harold Kimmey wrote (with AI assistance
+from Claude Code), for example:
+
+  submissions/Flos_Cousin/tier01/ to tier10/   solution.py files
+  optimization/                               *.py and the code cells of tsp_flos_cousin.ipynb
+  science/                                    *.py and the code cells of tfim_flos_cousin.ipynb
+  flos_dev/                                   development scripts
+  submissions/Flos_Cousin/slides/src/         build_pdfs.py, the HTML and CSS slide sources
+  tier01/ to tier10/starter.ipynb             the solution code added to these notebooks
+
+Written content (write-up, READMEs written by Harold Kimmey, slides, figures,
+and notebook text) is licensed separately under CC BY 4.0. See LICENSE-DOCS.
+
+NOT covered: the original challenge files written by The Quantum Club at Ohio
+State for Qiskit Fall Fest 2026 (CHALLENGE.md, HELPERS.md, SCORING.md, the
+challenge text of README.md, requirements.txt, hashes.txt, common/, tools/,
+references/, .github/, submissions/TEAM_TEMPLATE/, and the tier folders' own
+README, locked.json, helper, and starter files as supplied). They remain the
+property of their authors and are included here for reference only.

@@ -7,6 +7,7 @@
 > - **Not judged.** No one reviewed, judged, or scored these solutions. The "checker" results in this repository come from running the challenge's own `tools/check_submission.py` locally.
 > - **Spoilers.** This repository contains full solutions, keys, and the decrypted messages for all ten tiers.
 > - **Credit.** The cryptography challenge (everything outside the folders listed below) was written by The Quantum Club at Ohio State for Qiskit Fall Fest 2026. The text below this box is theirs, with two changes: the clone step points to this repository, and the event-only privacy rule is marked as no longer in force. The optimization and science challenges were also set by the Fall Fest organizers; their starter notebooks are not included here.
+> - **License.** My code is under the [MIT License](LICENSE). My write-up, slides, figures, and notebook text are under [CC BY 4.0](LICENSE-DOCS). The organizers' challenge files are not covered by either license; they remain theirs.
 >
 > **My work:**
 >

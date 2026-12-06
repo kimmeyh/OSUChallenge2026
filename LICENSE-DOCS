@@ -1,0 +1,35 @@
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+
+Copyright (c) 2026 Harold Kimmey
+
+The written content in this repository by Harold Kimmey (made with AI
+assistance from Claude Code) is licensed under the Creative Commons
+Attribution 4.0 International License. This covers:
+
+  submissions/Flos_Cousin/WRITEUP.md
+  submissions/Flos_Cousin/README.md and submissions/Flos_Cousin/slides/README.md
+  flos_dev/README.md
+  submissions/Flos_Cousin/slides/*.pdf   (the three presentation decks)
+  science/tfim_fidelity_probe.png and the figures in the notebooks
+  the text (markdown) cells of optimization/tsp_flos_cousin.ipynb and
+  science/tfim_flos_cousin.ipynb
+  the notice box at the top of README.md
+
+You are free to share and adapt this material for any purpose, even
+commercially, as long as you give appropriate credit, provide a link to the
+license, and indicate if changes were made.
+
+Suggested credit: "Harold Kimmey, OSUChallenge2026,
+https://github.com/kimmeyh/OSUChallenge2026, CC BY 4.0"
+
+Full license text (legal code):
+https://creativecommons.org/licenses/by/4.0/legalcode
+
+Summary (human-readable deed):
+https://creativecommons.org/licenses/by/4.0/
+
+No warranties are given. The material may contain errors.
+
+Code in this repository is licensed under the MIT License (see LICENSE).
+The original challenge files by The Quantum Club at Ohio State are not
+covered by either license (see the scope note in LICENSE).
