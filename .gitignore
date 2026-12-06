@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+reports/
+submissions_log.csv
+judging.csv
+partial.csv
+.venv-open/
+nbconvert.log

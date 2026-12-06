@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Quantum Phase Transition</title>
+<link rel="stylesheet" href="deck.css">
+</head>
+<body>
+
+<!-- 1. Title -->
+<section class="slide title-slide">
+  <div class="kicker">Qiskit Fall Fest 2026 @ Ohio State: quantum computing for science challenge</div>
+  <h1>Finding a quantum phase transition without knowing what to look for</h1>
+  <div class="sub">Fidelity susceptibility of the transverse-field Ising chain, measured on quantum circuits<br>Harold Kimmey ("Flo's Cousin")</div>
+  <div class="disclaimer">
+    <b>Unofficial hobbyist work.</b> I was not part of the competition. I worked this problem after it closed, with AI assistance from Claude Code (Anthropic), as a learning exercise.
+    I share it as a reference only. It may contain errors, and no one judged it. Not affiliated with The Quantum Club at Ohio State, Ohio State, or IBM.
+    All results are from simulators.
+  </div>
+</section>
+
+<!-- 2. Question -->
+<section class="slide">
+  <div class="kicker">The scientific question</div>
+  <h1>Where does a quantum magnet change phase?</h1>
+  <div class="cols">
+    <div>
+      <p><span class="mono">H = -J sum Z<sub>i</sub>Z<sub>i+1</sub> - h sum X<sub>i</sub></span></p>
+      <ul>
+        <li>Small field h: spins align (ferromagnet). Large h: spins follow the field (paramagnet).</li>
+        <li>In an infinite chain the switch is sharp at <b>h = J</b>, driven by quantum fluctuations, not temperature.</li>
+        <li><b>A real material:</b> cobalt niobate (CoNb<sub>2</sub>O<sub>6</sub>) behaves like this chain. Coldea et al. (Science, 2010) tuned it through the critical point with a transverse field of about 5.5 T.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>The probe: fidelity susceptibility</h2>
+      <p class="small">F = |&lt;psi(h) | psi(h + dh)&gt;|<sup>2</sup>, and chi<sub>F</sub> = (1 - F) / dh<sup>2</sup>.</p>
+      <p class="small">The ground state changes fastest at a transition, so chi<sub>F</sub> peaks there (Zanardi and Paunkovic, 2006).</p>
+      <div class="callout">It needs <b>no order parameter</b>. That matters for frustrated or topological magnets, where nobody knows what to measure.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. Method -->
+<section class="slide">
+  <div class="kicker">Method</div>
+  <h1>Prepare each ground state, then measure the overlap directly</h1>
+  <div class="cols">
+    <div>
+      <ul class="small">
+        <li><b>Ansatz:</b> Hamiltonian variational ansatz. Start in |+&gt;<sup>N</sup>, then L layers of exp(-i gamma sum ZZ) and exp(-i beta sum X).</li>
+        <li><b>Optimiser:</b> L-BFGS-B with exact gradients from a fast simulator of this circuit. Checked against Qiskit: amplitudes agree to 5e-16; gradients agree with finite differences to 6e-10.</li>
+        <li><b>Sweep:</b> h from 0.2 to 1.6 in steps of 0.05, warm starts, down and up sweeps, random restarts.</li>
+        <li><b>Measurement:</b> run U(h), then U(h + dh) reversed, on Aer. The share of all-zero outcomes is F. 200,000 shots per pair.</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <svg viewBox="0 0 460 210" width="100%">
+        <g stroke="#1c2230" stroke-width="1.6"><line x1="50" y1="50" x2="420" y2="50"/><line x1="50" y1="90" x2="420" y2="90"/>
+          <line x1="50" y1="130" x2="420" y2="130"/><line x1="50" y1="170" x2="420" y2="170"/></g>
+        <g font-size="14" fill="#1c2230"><text x="10" y="55">|0&gt;</text><text x="10" y="95">|0&gt;</text><text x="10" y="135">|0&gt;</text><text x="10" y="175">|0&gt;</text></g>
+        <rect x="80" y="35" width="120" height="150" rx="6" fill="#e3eefb" stroke="#2a78d6" stroke-width="1.6"/>
+        <rect x="230" y="35" width="130" height="150" rx="6" fill="#fdeee4" stroke="#c2410c" stroke-width="1.6"/>
+        <g font-size="15" fill="#1c2230" text-anchor="middle"><text x="140" y="115">U(h)</text><text x="295" y="108">U(h + dh)</text><text x="295" y="128" font-size="12">reversed</text></g>
+        <g fill="#fff" stroke="#1c2230"><rect x="380" y="38" width="30" height="24" rx="3"/><rect x="380" y="78" width="30" height="24" rx="3"/>
+          <rect x="380" y="118" width="30" height="24" rx="3"/><rect x="380" y="158" width="30" height="24" rx="3"/></g>
+        <g font-size="12" fill="#1c2230" text-anchor="middle"><text x="395" y="55">M</text><text x="395" y="95">M</text><text x="395" y="135">M</text><text x="395" y="175">M</text></g>
+        <text x="230" y="205" font-size="12.5" fill="#5b6475" text-anchor="middle">P(all zeros) = F. N = 8: 336 CX, depth 266 per circuit.</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- 4. Trap -->
+<section class="slide">
+  <div class="kicker">A trap worth knowing</div>
+  <h1>Right energy, wrong state</h1>
+  <div class="cols">
+    <div>
+      <table>
+        <tr><th>Layers (N = 6)</th><th class="num">h</th><th class="num">Energy error</th><th class="num">State error</th></tr>
+        <tr><td>3</td><td class="num">0.3</td><td class="num">9.0e-2</td><td class="num">2.7e-1</td></tr>
+        <tr><td>6</td><td class="num">0.3</td><td class="num">3.1e-2</td><td class="num">6.7e-2</td></tr>
+        <tr><td>6</td><td class="num">1.0</td><td class="num">5.5e-6</td><td class="num">8.0e-6</td></tr>
+        <tr class="hl"><td>9</td><td class="num">0.3</td><td class="num">6.6e-12</td><td class="num">9.2e-12</td></tr>
+        <tr class="hl"><td>9</td><td class="num">1.0</td><td class="num">5.9e-7</td><td class="num">1.0e-6</td></tr>
+      </table>
+      <p class="small muted" style="margin-top:0.1in">State error = 1 - |&lt;exact | VQE&gt;|<sup>2</sup>, from exact diagonalization.</p>
+    </div>
+    <div>
+      <ul class="small">
+        <li>The probe divides (1 - F) by dh<sup>2</sup> = 0.0025, so a state error of about 0.1% can blur or shift the peak.</li>
+        <li>An energy that looks close is not enough. Check the <b>state</b> against exact diagonalization at every field.</li>
+        <li>We use L = 1.5 N layers. For N = 6 the worst state error over the sweep is 1e-9. For N = 8 it is 7e-4.</li>
+      </ul>
+      <div class="callout warn">With too few layers, an early run put a fake peak in the wrong place.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. Result -->
+<section class="slide">
+  <div class="kicker">Result</div>
+  <h1>The measured peak tracks the exact one</h1>
+  <div class="figbox"><img class="fig" src="img/sci_cell12_0.png" alt="Fidelity susceptibility measured against exact, and peak position against 1/N"></div>
+  <p class="small" style="margin-top:0.1in">Measured peaks (N = 6: 0.675; N = 8: 0.675) are within one field step (0.05) of exact (0.625; 0.725). The curve is flat at the top, so shot noise can move the highest point one step. The N = 8 outlier at h = 0.225 is at the low-field end, where the depth test shows the state error is largest.</p>
+</section>
+
+<!-- 6. Finite size -->
+<section class="slide">
+  <div class="kicker">Finite-size check (exact diagonalization)</div>
+  <h1>Small chains shift the peak; it extrapolates to h<sub>c</sub> = 1.02</h1>
+  <div class="cols">
+    <div>
+      <table>
+        <tr><th>Spins N</th><th class="num">Peak position h*</th><th class="num">Peak height</th></tr>
+        <tr><td>4</td><td class="num">0.435</td><td class="num">1.10</td></tr>
+        <tr><td>6</td><td class="num">0.615</td><td class="num">1.70</td></tr>
+        <tr><td>8</td><td class="num">0.715</td><td class="num">2.52</td></tr>
+        <tr><td>10</td><td class="num">0.775</td><td class="num">3.54</td></tr>
+        <tr><td>12</td><td class="num">0.815</td><td class="num">4.75</td></tr>
+        <tr><td>14</td><td class="num">0.845</td><td class="num">6.17</td></tr>
+      </table>
+    </div>
+    <div>
+      <ul>
+        <li>The peak moves toward h = 1 and grows taller as N grows: the signature of a real transition.</li>
+        <li>A straight-line fit in 1/N through N = 10 to 14 gives <b>h<sub>c</sub> = 1.019</b> for an infinite chain. The exact answer is 1 (Pfeuty, 1970).</li>
+      </ul>
+      <p class="small muted">These are classical reference values on a 0.01 grid, used to judge the quantum measurement.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 7. Noise -->
+<section class="slide">
+  <div class="kicker">Hardware noise (simulated, N = 6)</div>
+  <h1>A simple correction removes the bias; shot count is the limit</h1>
+  <div class="cols">
+    <div>
+      <ul class="small">
+        <li>Noise model: depolarizing, 1e-4 per 1-qubit gate and 1e-3 per CX. It removes about 18% of each overlap; the signal 1 - F is under 0.5%.</li>
+        <li><b>Correction:</b> also run U(h) then U(h) reversed (ideal answer exactly 1) and divide by it. The mean error left in 1 - F is at most about 1.1e-3.</li>
+        <li>What remains is <b>shot noise</b>, made larger by the lower raw counts.</li>
+      </ul>
+      <div class="callout"><b>Estimate:</b> at 1e-3 CX error, the shots would need to rise about 70 times, to roughly 3.5 million per circuit, to resolve the peak.</div>
+    </div>
+    <div>
+      <table class="small">
+        <tr><th>CX error</th><th>Peak, 4 shot seeds (exact 0.625)</th><th class="num">rms error in 1 - F</th></tr>
+        <tr><td>1e-3</td><td>0.625, 0.575, 0.375, 0.525</td><td class="num">3.3e-3</td></tr>
+        <tr><td>1e-4</td><td>0.625, 0.725, 0.575, 0.625</td><td class="num">1.0e-3</td></tr>
+      </table>
+      <p class="small muted" style="margin-top:0.1in">50,000 shots per circuit, density-matrix simulation. Correlation of the noisy curve with the exact curve: 0.17 to 0.53 at 1e-3; 0.77 to 0.89 at 1e-4.</p>
+      <p class="small">One lucky run hit 0.625 at 1e-3. Repeating with other seeds showed it was luck.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 8. Impact -->
+<section class="slide">
+  <div class="kicker">If this worked at scale</div>
+  <h1>Mapping phase diagrams where classical methods struggle</h1>
+  <div class="cols">
+    <div>
+      <table class="small">
+        <tr><th></th><th>This work</th><th>Useful scale</th></tr>
+        <tr><td>Spins</td><td>6 to 8</td><td>50+ in 2D</td></tr>
+        <tr><td>Model</td><td>TFIM, order known</td><td>Frustrated or topological, order unknown</td></tr>
+        <tr><td>Circuit</td><td>336 CX per overlap (N = 8)</td><td>Thousands of CX: error rates near 1e-4 or error correction</td></tr>
+        <tr><td>Output</td><td>Critical field to one 0.05 step</td><td>Phase diagrams of candidate materials</td></tr>
+      </table>
+    </div>
+    <div>
+      <h2>Limits found</h2>
+      <ul class="small">
+        <li>The ansatz must get the <b>state</b> right, not just the energy.</li>
+        <li>Preparing each state still needs a classical optimiser, whose cost grows with size.</li>
+        <li>Noise multiplies the shots needed.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer"><span>Notebook: science/tfim_flos_cousin.ipynb. References: Coldea et al., Science 327, 177 (2010); Zanardi and Paunkovic, PRE 74, 031123 (2006); Gu, IJMPB 24, 4371 (2010); Ho and Hsieh, SciPost Phys. 6, 029 (2019); Wiersema et al., PRX Quantum 1, 020319 (2020); Pfeuty, Ann. Phys. 57, 79 (1970).</span></div>
+</section>
+
+</body>
+</html>

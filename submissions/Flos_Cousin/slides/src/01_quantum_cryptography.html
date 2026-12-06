@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Quantum Cryptography Challenge</title>
+<link rel="stylesheet" href="deck.css">
+</head>
+<body>
+
+<!-- 1. Title -->
+<section class="slide title-slide">
+  <div class="kicker">Qiskit Fall Fest 2026 @ Ohio State: Quantum Cryptography Challenge</div>
+  <h1>Ten locked files, ten quantum algorithms</h1>
+  <div class="sub">Worked solutions and gate optimizations for tiers 1 to 10<br>Harold Kimmey ("Flo's Cousin")</div>
+  <div class="disclaimer">
+    <b>Unofficial hobbyist work.</b> I was not part of the competition. I worked the problems after it closed, with AI assistance from Claude Code (Anthropic), as a learning exercise.
+    I share this as a reference only. It may contain errors, and no one judged it. "Checker" results come from running the challenge's own
+    scoring tool locally. Not affiliated with The Quantum Club at Ohio State, Ohio State, or IBM. Challenge by The Quantum Club at Ohio State.
+  </div>
+</section>
+
+<!-- 2. Result -->
+<section class="slide">
+  <div class="kicker">Bottom line</div>
+  <h1>All ten files opened: each key came from a quantum circuit</h1>
+  <div class="cols wide-right">
+    <div>
+      <div class="stats" style="grid-template-columns: 1fr 1fr;">
+        <div class="stat"><span class="big">10 / 10</span><span class="label">tiers pass the local checker<br>(hash match, circuit run, no flags)</span></div>
+        <div class="stat"><span class="big">7.7x</span><span class="label">fewer 2-qubit gates on tier 7<br>(209 to 27)</span></div>
+      </div>
+      <p>Each tier hides a key behind a problem that one quantum algorithm solves. The work is to recognise the algorithm, build the circuit,
+         run it on the Aer simulator, and recover the key.</p>
+      <p class="muted small">Scoring also rewards small circuits: fewer 2-qubit gates (40%), lower depth (30%), fewer gates (20%), fewer qubits (10%).</p>
+    </div>
+    <div class="panel message">
+      01 Meet at the Oval when the clock reads 6:47<br>
+      02 bring 3 buckeyes, a blue pen<br>
+      03 Mirror Lake hides a brass key by the northeast rock<br>
+      04 Brutus will whistle Carmen Ohio slightly off-key<br>
+      05 count the lamps on the Long Walk: there are nineteen<br>
+      06 the Thompson Library elevator stops twice on floor 8<br>
+      07 ask the night librarian for Folio 1870-Q, not 1870-R<br>
+      08 inside is a map of old tunnels under Ohio Stadium<br>
+      09 follow it south past Gate 17 to a door painted scarlet<br>
+      10 knock four times, shout O-H, and wait for the I-O
+    </div>
+  </div>
+</section>
+
+<!-- 3. Map -->
+<section class="slide">
+  <div class="kicker">Recognising the problem</div>
+  <h1>Each tier maps to one textbook algorithm</h1>
+  <table>
+    <tr><th>Tier</th><th>What the file hides</th><th>Algorithm</th><th class="num">Classical</th><th class="num">Quantum</th></tr>
+    <tr><td>1</td><td>24-bit string s, oracle gives s.x mod 2</td><td>Bernstein-Vazirani</td><td class="num">24 queries</td><td class="num">1 query</td></tr>
+    <tr><td>2</td><td>Two key-distribution links, one tapped</td><td>BB84</td><td class="num">n/a</td><td class="num">detect the tap</td></tr>
+    <tr><td>3</td><td>24 oracles, constant or balanced</td><td>Deutsch-Jozsa</td><td class="num">up to 33 each</td><td class="num">1 each</td></tr>
+    <tr><td>4</td><td>f(x) = f(x XOR s), find s</td><td>Simon</td><td class="num">~32</td><td class="num">~10</td></tr>
+    <tr><td>5</td><td>10-bit cipher key, known plaintext</td><td>Grover, 1 marked key</td><td class="num">512 avg</td><td class="num">20</td></tr>
+    <tr><td>6</td><td>14-bit key, only 1 byte known</td><td>Grover, ~64 marked keys</td><td class="num">8,192 avg</td><td class="num">10 per shot</td></tr>
+    <tr><td>7</td><td>Phase k / 2<sup>14</sup> of a gate's eigenvalue</td><td>Phase estimation</td><td class="num">~2<sup>28</sup> shots</td><td class="num">1 shot</td></tr>
+    <tr><td>8, 9</td><td>RSA with N = 35, N = 77</td><td>Shor order finding</td><td class="num">sub-exponential</td><td class="num">polynomial</td></tr>
+    <tr><td>10</td><td>Diffie-Hellman mod 83</td><td>Shor discrete log</td><td class="num">sub-exponential</td><td class="num">polynomial</td></tr>
+  </table>
+  <p class="small muted" style="margin-top:0.15in">Classical column: queries or work for the general problem at this size, as stated in each tier's write-up section.</p>
+</section>
+
+<!-- 4. Oracle problems -->
+<section class="slide">
+  <div class="kicker">Tiers 1, 3, 4: oracle problems</div>
+  <h1>Phase kickback turns one query into the whole answer</h1>
+  <div class="cols">
+    <div>
+      <ul>
+        <li>Put the output qubit in |-&gt;. The oracle then writes (-1)<sup>f(x)</sup> as a <b>phase</b> on every input at once.</li>
+        <li>Hadamards turn that phase pattern into a readable bitstring.</li>
+        <li><b>Tier 1:</b> all 16 shots gave the same 24-bit s.</li>
+        <li><b>Tier 3:</b> every oracle gave 8/8 or 0/8 all-zeros: never a mix, as the promise requires.</li>
+        <li><b>Tier 4:</b> 32 shots gave 31 distinct y, rank 9. Our own GF(2) elimination gives s = 792.</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <svg viewBox="0 0 520 250" width="100%">
+        <g stroke="#1c2230" stroke-width="1.6" fill="none">
+          <line x1="40" y1="60" x2="480" y2="60"/><line x1="40" y1="100" x2="480" y2="100"/>
+          <line x1="40" y1="140" x2="480" y2="140"/><line x1="40" y1="200" x2="330" y2="200"/>
+        </g>
+        <g font-size="15" fill="#1c2230">
+          <text x="5" y="65">|0&gt;</text><text x="5" y="105">|0&gt;</text><text x="5" y="145">|0&gt;</text><text x="5" y="205">|1&gt;</text>
+        </g>
+        <g fill="#e3eefb" stroke="#2a78d6" stroke-width="1.6">
+          <rect x="80" y="45" width="34" height="30" rx="4"/><rect x="80" y="85" width="34" height="30" rx="4"/>
+          <rect x="80" y="125" width="34" height="30" rx="4"/><rect x="80" y="185" width="34" height="30" rx="4"/>
+          <rect x="170" y="40" width="110" height="180" rx="6" fill="#fdeee4" stroke="#c2410c"/>
+          <rect x="330" y="45" width="34" height="30" rx="4"/><rect x="330" y="85" width="34" height="30" rx="4"/>
+          <rect x="330" y="125" width="34" height="30" rx="4"/>
+        </g>
+        <g font-size="15" fill="#1c2230" text-anchor="middle">
+          <text x="97" y="66">H</text><text x="97" y="106">H</text><text x="97" y="146">H</text><text x="97" y="206">H</text>
+          <text x="225" y="125">oracle</text><text x="225" y="145" font-size="12">(supplied)</text>
+          <text x="347" y="66">H</text><text x="347" y="106">H</text><text x="347" y="146">H</text>
+        </g>
+        <g fill="#1c2230"><rect x="420" y="48" width="30" height="24" rx="3" fill="#fff" stroke="#1c2230"/>
+          <rect x="420" y="88" width="30" height="24" rx="3" fill="#fff" stroke="#1c2230"/>
+          <rect x="420" y="128" width="30" height="24" rx="3" fill="#fff" stroke="#1c2230"/></g>
+        <g font-size="12" text-anchor="middle" fill="#1c2230"><text x="435" y="65">M</text><text x="435" y="105">M</text><text x="435" y="145">M</text></g>
+        <text x="260" y="245" font-size="13" fill="#5b6475" text-anchor="middle">Our own gates: about 50 single-qubit gates. The oracle sets the cost.</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- 5. BB84 -->
+<section class="slide">
+  <div class="kicker">Tier 2: BB84</div>
+  <h1>An eavesdropper shows up as errors</h1>
+  <div class="cols">
+    <div>
+      <ul>
+        <li>We measure each qubit in a random basis, Z or X, and keep only the ones where our basis matches Alice's.</li>
+        <li>On a clean link those bits agree. An intercept-resend attacker guesses the wrong basis half the time, so about <b>25%</b> of kept bits flip.</li>
+        <li>Each link is measured exactly once. A qubit cannot be copied (no-cloning), so there is no second look.</li>
+      </ul>
+    </div>
+    <div>
+      <table>
+        <tr><th>Link</th><th class="num">Sifted</th><th class="num">Checked</th><th class="num">Errors</th><th class="num">Error rate</th></tr>
+        <tr><td>link_A</td><td class="num">519</td><td class="num">132</td><td class="num">0</td><td class="num">0.0%</td></tr>
+        <tr class="hl"><td>link_B</td><td class="num">520</td><td class="num">132</td><td class="num">43</td><td class="num">32.6%</td></tr>
+      </table>
+      <p class="small muted" style="margin-top:0.15in">32.6% is about 2 standard deviations above 25% (sigma about 3.8% for 132 bits): consistent with intercept-resend.</p>
+      <div class="callout">Use link_A: its 387 unchecked bits go to the public reconciliation step, and the key decrypts the file.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. Grover -->
+<section class="slide">
+  <div class="kicker">Tiers 5 and 6: Grover search</div>
+  <h1>Move the key-independent work off the quantum computer</h1>
+  <div class="cols">
+    <div>
+      <ul>
+        <li>Decryption is PERM(SBOX(c XOR mask(k))). SBOX and PERM do not depend on the key and can be inverted.</li>
+        <li>So "decrypts to p" equals <span class="nw">"mask(k) = c XOR SBOX<sup>-1</sup>(PERM<sup>-1</sup>(p))"</span>. The right side is computed classically, once.</li>
+        <li>The oracle only computes the mask. It marks exactly the same keys (checked for all 1,024).</li>
+        <li><b>Rounds:</b> fewest with at least 90% success: 20 for tier 5. For tier 6, M is about 2<sup>14</sup>/2<sup>8</sup> = 64 marked keys, so 10 rounds.</li>
+      </ul>
+    </div>
+    <div>
+      <table>
+        <tr><th>Tier 5 oracle version</th><th class="num">2Q gates</th><th class="num">Depth</th></tr>
+        <tr><td>Full decryption, plain Toffolis</td><td class="num">780</td><td class="num">1,192</td></tr>
+        <tr><td>No S-box on the circuit</td><td class="num">540</td><td class="num">1,035</td></tr>
+        <tr><td>+ relative-phase Toffolis</td><td class="num">396</td><td class="num">846</td></tr>
+        <tr class="hl"><td>+ parallel scheduling</td><td class="num">396</td><td class="num">535</td></tr>
+      </table>
+      <p class="small" style="margin-top:0.2in"><b>Tier 5:</b> key 263 in 58 of 64 shots (theory 91.9%).<br>
+      <b>Tier 6:</b> 64 keys pass byte 0 (94% of shots). A public checksum leaves exactly one.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 7. QPE -->
+<section class="slide">
+  <div class="kicker">Tier 7: phase estimation</div>
+  <h1>Measure early: 209 to 27 two-qubit gates</h1>
+  <div class="cols">
+    <div>
+      <ul>
+        <li>Controlled U<sup>2<sup>j</sup></sup> kicks the phase 2<sup>j</sup> phi back onto counting qubit j. The phase is exactly 14 bits, so one shot is enough.</li>
+        <li>U<sup>2<sup>j</sup></sup> is built from U's matrix by repeated squaring, as one controlled 2x2 gate. The global phase matters once U is controlled.</li>
+        <li><b>Semiclassical inverse QFT</b> (Griffiths and Niu, 1996): measure the lowest bit first, then remove known bits with classically controlled phase gates.</li>
+      </ul>
+    </div>
+    <div>
+      <table>
+        <tr><th>Readout</th><th class="num">2Q gates</th><th class="num">Depth</th><th class="num">Gates</th></tr>
+        <tr><td>Textbook inverse QFT</td><td class="num">209</td><td class="num">152</td><td class="num">532</td></tr>
+        <tr class="hl"><td>Semiclassical</td><td class="num">27</td><td class="num">69</td><td class="num">274</td></tr>
+      </table>
+      <p style="margin-top:0.25in">All 8 shots: <span class="mono">11010001000111</span>, so k = 13,383 and phi = 0.81683.</p>
+      <div class="callout">Same outcome distribution as the full QFT. The 91 controlled phases become single-qubit gates that depend on earlier results.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 8. Shor -->
+<section class="slide">
+  <div class="kicker">Tiers 8 to 10: Shor's algorithm</div>
+  <h1>One control qubit, reused for every counting bit</h1>
+  <div class="cols wide-right">
+    <div>
+      <ul class="small">
+        <li><b>Order finding:</b> phase estimation of "multiply by a mod N" gives s / r. Continued fractions recover r.</li>
+        <li>gcd(a<sup>r/2</sup> plus or minus 1, N) gives the factors, then the RSA private key.</li>
+        <li><b>Counting bits from public data only:</b> r &lt; N/2, so 2<sup>t</sup> &gt;= N<sup>2</sup>/4: t = 9 for N = 35, t = 11 for N = 77.</li>
+        <li><b>Tier 10:</b> two phases on one work register give k/q and ak/q, so a = (ak) k<sup>-1</sup> mod q.</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <svg viewBox="0 0 600 260" width="100%">
+        <g stroke="#1c2230" stroke-width="1.6" fill="none">
+          <line x1="70" y1="60" x2="560" y2="60"/><line x1="70" y1="170" x2="420" y2="170"/>
+          <line x1="70" y1="190" x2="420" y2="190"/><line x1="70" y1="210" x2="420" y2="210"/>
+          <line x1="210" y1="60" x2="210" y2="150"/>
+        </g>
+        <g font-size="14" fill="#1c2230"><text x="8" y="65">control</text><text x="8" y="195">work |1&gt;</text></g>
+        <g fill="#e3eefb" stroke="#2a78d6" stroke-width="1.6">
+          <rect x="90" y="45" width="50" height="30" rx="4"/><rect x="150" y="45" width="34" height="30" rx="4"/>
+          <rect x="160" y="150" width="100" height="75" rx="6"/>
+          <rect x="290" y="45" width="90" height="30" rx="4" fill="#fdeee4" stroke="#c2410c"/>
+          <rect x="390" y="45" width="34" height="30" rx="4"/>
+        </g>
+        <circle cx="210" cy="60" r="6" fill="#1c2230"/>
+        <rect x="440" y="48" width="34" height="24" rx="3" fill="#fff" stroke="#1c2230"/>
+        <g font-size="14" fill="#1c2230" text-anchor="middle">
+          <text x="115" y="65">reset</text><text x="167" y="65">H</text>
+          <text x="210" y="185">x a<tspan baseline-shift="super" font-size="10">2^j</tspan></text><text x="210" y="205">mod N</text>
+          <text x="335" y="65" font-size="12">if-phases</text><text x="407" y="65">H</text><text x="457" y="65">M</text>
+          <text x="520" y="50" font-size="12">bit j</text>
+        </g>
+        <path d="M 480 95 Q 300 125 110 95" stroke="#2a78d6" stroke-width="1.6" fill="none" stroke-dasharray="5 4" marker-end="url(#a)"/>
+        <defs><marker id="a" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#2a78d6"/></marker></defs>
+        <text x="300" y="135" font-size="12.5" fill="#2a78d6" text-anchor="middle">repeat t times (Kitaev), earlier bits feed the phase corrections</text>
+        <text x="300" y="250" font-size="12.5" fill="#5b6475" text-anchor="middle">Tier 8: 6 work + 1 control + 1 helper wire = 8 qubits</text>
+      </svg>
+    </div>
+  </div>
+  <table class="small" style="margin-top:0.12in">
+    <tr><th>Tier</th><th>Measured fractions (top shots)</th><th>Result</th></tr>
+    <tr><td>8, N = 35</td><td>1/2, 1/6, 1/12, 5/12, 11/12</td><td>r = 12, 35 = 7 x 5</td></tr>
+    <tr><td>9, N = 77</td><td>1/2, 2/3, 3/5, 11/30, 4/5, 2/15 (lcm of denominators)</td><td>r = 30, 77 = 7 x 11</td></tr>
+    <tr><td>10, p = 83</td><td>a = 14 won 45 of 64 votes; 3<sup>14</sup> = 11 mod 83 confirms it</td><td>shared secret = B<sup>14</sup> mod 83</td></tr>
+  </table>
+</section>
+
+<!-- 9. Multipliers -->
+<section class="slide">
+  <div class="kicker">Tiers 8 to 10: the expensive part</div>
+  <h1>Cheaper modular multipliers through reversible synthesis</h1>
+  <div class="cols">
+    <div>
+      <ul>
+        <li>Each "multiply by c mod N" is a permutation of n-bit values. We synthesise it from multi-controlled X gates (Miller, Maslov, Dueck 2003).</li>
+        <li><b>Don't-cares:</b> inputs x &gt;= N never occur, so they can map anywhere.</li>
+        <li><b>Minimal controls:</b> each gate gets only the positive or negative controls it needs (greedy set cover).</li>
+        <li>Synthesise c<sup>-1</sup> too, reverse it, keep the cheaper one. Every multiplier is checked as an exact Qiskit Operator.</li>
+        <li>Give the compiler 1 or 2 idle helper wires for its multi-control decompositions.</li>
+      </ul>
+    </div>
+    <div>
+      <table>
+        <tr><th>Multiply by 16 mod 35</th><th class="num">2Q gates</th></tr>
+        <tr><td>Plain synthesis, all controls</td><td class="num">2,630</td></tr>
+        <tr class="hl"><td>Minimal mixed-polarity controls</td><td class="num">1,155</td></tr>
+      </table>
+      <table style="margin-top:0.25in">
+        <tr><th>Whole circuit</th><th class="num">Before</th><th class="num">After</th></tr>
+        <tr><td>Tier 8</td><td class="num">7,988</td><td class="num">6,182</td></tr>
+        <tr><td>Tier 9</td><td class="num">22,491</td><td class="num">17,326</td></tr>
+        <tr><td>Tier 10</td><td class="num">31,637</td><td class="num">26,480</td></tr>
+      </table>
+      <p class="small muted" style="margin-top:0.1in">Before / after the helper wires, 2-qubit gates.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 10. Metrics -->
+<section class="slide">
+  <div class="kicker">Final numbers</div>
+  <h1>Circuit cost after compiling to rz, sx, x, cx</h1>
+  <table>
+    <tr><th>Tier</th><th>Algorithm</th><th class="num">2Q gates</th><th class="num">Depth</th><th class="num">Gates</th><th class="num">Active qubits</th></tr>
+    <tr><td>1</td><td>Bernstein-Vazirani</td><td class="num">143</td><td class="num">44</td><td class="num">289</td><td class="num">25</td></tr>
+    <tr><td>2</td><td>BB84</td><td class="num">0</td><td class="num">3</td><td class="num">3</td><td class="num">1</td></tr>
+    <tr><td>3</td><td>Deutsch-Jozsa (largest of 24)</td><td class="num">7,808</td><td class="num">8,771</td><td class="num">19,497</td><td class="num">7</td></tr>
+    <tr><td>4</td><td>Simon</td><td class="num">177</td><td class="num">195</td><td class="num">441</td><td class="num">20</td></tr>
+    <tr><td>5</td><td>Grover, 1 key</td><td class="num">8,280</td><td class="num">6,688</td><td class="num">21,561</td><td class="num">21</td></tr>
+    <tr><td>6</td><td>Grover, ~64 keys</td><td class="num">1,880</td><td class="num">1,798</td><td class="num">5,710</td><td class="num">24</td></tr>
+    <tr><td>7</td><td>Phase estimation</td><td class="num">27</td><td class="num">69</td><td class="num">274</td><td class="num">15</td></tr>
+    <tr><td>8</td><td>Shor, N = 35</td><td class="num">6,182</td><td class="num">11,414</td><td class="num">16,876</td><td class="num">8</td></tr>
+    <tr><td>9</td><td>Shor, N = 77</td><td class="num">17,326</td><td class="num">33,742</td><td class="num">47,598</td><td class="num">9</td></tr>
+    <tr><td>10</td><td>Shor discrete log</td><td class="num">26,480</td><td class="num">51,624</td><td class="num">72,635</td><td class="num">10</td></tr>
+  </table>
+  <p class="small muted" style="margin-top:0.12in">From the challenge's checker, run locally (not an official score). Tiers 1, 3, 4: the supplied oracle sets almost all of the cost.</p>
+</section>
+
+<!-- 11. Scaling and noise -->
+<section class="slide">
+  <div class="kicker">What this means beyond the toy</div>
+  <h1>The algorithms scale; our multiplier trick does not</h1>
+  <div class="cols">
+    <div>
+      <h2>Scaling</h2>
+      <ul class="small">
+        <li>Our multiplier synthesis treats multiply-by-c as a table over all 2<sup>n</sup> inputs: fine at 7 bits, impossible at 2,048. Real Shor circuits use reversible adders, about n<sup>2</sup> gates per multiplier.</li>
+        <li>The semiclassical QFT and the recycled control qubit <b>do</b> scale. Real proposals use them.</li>
+        <li>Estimates for RSA-2048: about 20 million noisy qubits for 8 hours (Gidney and Ekera, 2019); under 1 million qubits in under a week (Gidney, 2025).</li>
+        <li>Grover halves the key-length exponent: AES-128 becomes about 2<sup>64</sup> deep oracle calls. Longer keys restore the margin.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Noise (not run on hardware)</h2>
+      <ul class="small">
+        <li>Tier 7 (27 two-qubit gates) suits current hardware, which supports mid-circuit measurement and feed-forward.</li>
+        <li>Rough estimate at 1e-3 error per 2-qubit gate: chance of an error-free run is about exp(-0.001 x gates). Tier 6 about 15%; tier 10 about 0.</li>
+        <li>Every answer is checked classically (prefix, checksum, a<sup>r</sup> = 1, g<sup>a</sup> = A), so a wrong shot is rejected, not trusted.</li>
+      </ul>
+      <div class="callout warn" style="margin-top:0.2in">RSA and Diffie-Hellman fall to Shor's algorithm. NIST standardised post-quantum replacements in 2024 (FIPS 203, 204, 205).</div>
+    </div>
+  </div>
+</section>
+
+<!-- 12. Lessons -->
+<section class="slide">
+  <div class="kicker">Lessons</div>
+  <h1>What I would tell the next person</h1>
+  <ul>
+    <li><b>Do classical work classically.</b> Anything that does not depend on the secret (the S-box, the target bytes) belongs outside the circuit.</li>
+    <li><b>Measure and reuse.</b> Mid-circuit measurement turns big coherent blocks (the QFT, the counting register) into small ones.</li>
+    <li><b>Check the score on the circuit you actually run.</b> The compiler's defaults left 4% of tier 5's two-qubit gates on the table.</li>
+    <li><b>Set parameters from public data only</b> (Grover rounds, counting bits), and fix them before you see the results.</li>
+    <li><b>Verify each block on its own</b>: every multiplier as an exact operator, every oracle against all keys, before the full run.</li>
+  </ul>
+  <div class="footer"><span>Code and write-up: submissions/Flos_Cousin/ (WRITEUP.md). References: Nielsen and Chuang; Griffiths and Niu, PRL 76, 3228 (1996); Miller, Maslov, Dueck, DAC 2003; Gidney and Ekera, Quantum 5, 433 (2021).</span></div>
+</section>
+
+</body>
+</html>

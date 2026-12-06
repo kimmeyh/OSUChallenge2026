@@ -1,0 +1,183 @@
+{
+  "config_sha256": "25b15b1e42852fd10d41cb1cccb5e25f4063382924ecdb41b15130df80f4915a",
+  "hashes_sha256": "46b4e257799432591738f7b62dd4e35b096beef8cd07c56c612fb9e2187cf48f",
+  "mode": "full",
+  "qiskit": "2.6.1",
+  "qiskit_aer": "0.18.2",
+  "sha": null,
+  "submitted_at": null,
+  "team": "Flos_Cousin",
+  "tiers": {
+    "1": {
+      "circuit_executed": true,
+      "circuits_executed": 1,
+      "flags": [],
+      "hash_ok": true,
+      "metrics": {
+        "active_qubits": 25,
+        "depth": 44,
+        "total_gates": 289,
+        "two_qubit_gates": 143
+      },
+      "metrics_status": "ok",
+      "oracle_calls": 1,
+      "solve_seconds": 0.216,
+      "status": "full",
+      "unique_circuits": 1
+    },
+    "10": {
+      "circuit_executed": true,
+      "circuits_executed": 1,
+      "flags": [],
+      "hash_ok": true,
+      "metrics": {
+        "active_qubits": 10,
+        "depth": 51624,
+        "total_gates": 72635,
+        "two_qubit_gates": 26480
+      },
+      "metrics_status": "ok",
+      "oracle_calls": null,
+      "solve_seconds": 3.782,
+      "status": "full",
+      "unique_circuits": 1
+    },
+    "2": {
+      "circuit_executed": true,
+      "circuits_executed": 2048,
+      "flags": [],
+      "hash_ok": true,
+      "metrics": {
+        "active_qubits": 1,
+        "depth": 3,
+        "total_gates": 3,
+        "two_qubit_gates": 0
+      },
+      "metrics_status": "ok",
+      "oracle_calls": null,
+      "repeat_measurements": 0,
+      "solve_seconds": 1.105,
+      "status": "full",
+      "unique_circuits": 2
+    },
+    "3": {
+      "circuit_executed": true,
+      "circuits_executed": 24,
+      "flags": [],
+      "hash_ok": true,
+      "metrics": {
+        "active_qubits": 7,
+        "depth": 8771,
+        "total_gates": 19497,
+        "two_qubit_gates": 7808
+      },
+      "metrics_status": "ok",
+      "oracle_calls": 1,
+      "solve_seconds": 0.682,
+      "status": "full",
+      "unique_circuits": 24
+    },
+    "4": {
+      "circuit_executed": true,
+      "circuits_executed": 1,
+      "flags": [],
+      "hash_ok": true,
+      "metrics": {
+        "active_qubits": 20,
+        "depth": 195,
+        "total_gates": 441,
+        "two_qubit_gates": 177
+      },
+      "metrics_status": "ok",
+      "oracle_calls": null,
+      "solve_seconds": 0.735,
+      "status": "full",
+      "unique_circuits": 1
+    },
+    "5": {
+      "circuit_executed": true,
+      "circuits_executed": 1,
+      "flags": [],
+      "hash_ok": true,
+      "metrics": {
+        "active_qubits": 21,
+        "depth": 6688,
+        "total_gates": 21561,
+        "two_qubit_gates": 8280
+      },
+      "metrics_status": "ok",
+      "oracle_calls": null,
+      "solve_seconds": 6.686,
+      "status": "full",
+      "unique_circuits": 1
+    },
+    "6": {
+      "circuit_executed": true,
+      "circuits_executed": 1,
+      "flags": [],
+      "hash_ok": true,
+      "metrics": {
+        "active_qubits": 24,
+        "depth": 1798,
+        "total_gates": 5710,
+        "two_qubit_gates": 1880
+      },
+      "metrics_status": "ok",
+      "oracle_calls": null,
+      "solve_seconds": 12.063,
+      "status": "full",
+      "unique_circuits": 1
+    },
+    "7": {
+      "circuit_executed": true,
+      "circuits_executed": 1,
+      "flags": [],
+      "hash_ok": true,
+      "metrics": {
+        "active_qubits": 15,
+        "depth": 69,
+        "total_gates": 274,
+        "two_qubit_gates": 27
+      },
+      "metrics_status": "ok",
+      "oracle_calls": null,
+      "solve_seconds": 0.346,
+      "status": "full",
+      "unique_circuits": 1
+    },
+    "8": {
+      "circuit_executed": true,
+      "circuits_executed": 1,
+      "flags": [],
+      "hash_ok": true,
+      "metrics": {
+        "active_qubits": 8,
+        "depth": 11414,
+        "total_gates": 16876,
+        "two_qubit_gates": 6182
+      },
+      "metrics_status": "ok",
+      "oracle_calls": null,
+      "solve_seconds": 1.087,
+      "status": "full",
+      "unique_circuits": 1
+    },
+    "9": {
+      "circuit_executed": true,
+      "circuits_executed": 1,
+      "flags": [],
+      "hash_ok": true,
+      "metrics": {
+        "active_qubits": 9,
+        "depth": 33742,
+        "total_gates": 47598,
+        "two_qubit_gates": 17326
+      },
+      "metrics_status": "ok",
+      "oracle_calls": null,
+      "solve_seconds": 2.424,
+      "status": "full",
+      "unique_circuits": 1
+    }
+  }
+}

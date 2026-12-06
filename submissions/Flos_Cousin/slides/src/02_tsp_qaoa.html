@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Traveling Salesman QAOA</title>
+<link rel="stylesheet" href="deck.css">
+</head>
+<body>
+
+<!-- 1. Title -->
+<section class="slide title-slide">
+  <div class="kicker">Qiskit Fall Fest 2026 @ Ohio State: optimization challenge</div>
+  <h1>Traveling salesman with a QAOA that never breaks a trip</h1>
+  <div class="sub">Feasible-subspace QAOA (Quantum Alternating Operator Ansatz)<br>Harold Kimmey ("Flo's Cousin")</div>
+  <div class="disclaimer">
+    <b>Unofficial hobbyist work.</b> I was not part of the competition. I worked this problem after it closed, with AI assistance from Claude Code (Anthropic), as a learning exercise.
+    I share it as a reference only. It may contain errors, and no one judged it. Not affiliated with The Quantum Club at Ohio State, Ohio State, or IBM.
+    All results are from simulators.
+  </div>
+</section>
+
+<!-- 2. Problem -->
+<section class="slide">
+  <div class="kicker">The problem with the starter</div>
+  <h1>A penalty QAOA spends most of its shots on trips that are not trips</h1>
+  <div class="cols">
+    <div>
+      <ul>
+        <li>Encoding: one qubit per (city, position). A valid trip is a permutation: exactly one 1 in each row and each column.</li>
+        <li>The starter's QAOA adds penalty terms for broken rows and columns, then mixes with X rotations, which leave the valid set.</li>
+        <li>Valid states are a tiny fraction of all bitstrings: about 1e-2 at 4 cities and 2e-19 at 10.</li>
+      </ul>
+    </div>
+    <div>
+      <table>
+        <tr><th>Starter QAOA, p = 2</th><th class="num">Broken trips</th><th class="num">Best trip</th></tr>
+        <tr><td>4 cities (8 maps)</td><td class="num">83.5%</td><td class="num">5.8%</td></tr>
+        <tr><td>5 cities (3 maps)</td><td class="num">94.6%</td><td class="num">0.5%</td></tr>
+        <tr><td class="muted">Random valid trip</td><td class="num muted">0%</td><td class="num muted">33.3% / 8.3%</td></tr>
+      </table>
+      <div class="callout warn" style="margin-top:0.3in">The starter does worse than guessing a random valid trip.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. Idea -->
+<section class="slide">
+  <div class="kicker">The idea (Hadfield et al., 2019)</div>
+  <h1>Build every gate so valid trips only map to valid trips</h1>
+  <div class="cols wide-left">
+    <div>
+      <ul>
+        <li><b>Mixer:</b> a partial swap of two positions in the trip. In the one-hot matrix it moves two 1s together, so rows and columns stay valid.</li>
+        <li><b>Cost layer:</b> trip length only. No penalty terms are needed.</li>
+        <li><b>Start:</b> an exactly even mix of all (n-1)! trips, built with a network of partial swaps at angle asin(sqrt((k-1)/k)).</li>
+        <li><b>Training:</b> minimise the expected trip length, adding one layer at a time from the previous optimum.</li>
+      </ul>
+      <p class="small muted">City 1 is fixed as the start, so 4 cities use (4-1)<sup>2</sup> = 9 qubits.</p>
+    </div>
+    <div class="panel">
+      <svg viewBox="0 0 400 260" width="100%">
+        <g font-size="13" fill="#5b6475" text-anchor="middle">
+          <text x="110" y="24">trip A</text><text x="300" y="24">trip B</text>
+          <text x="224" y="108" fill="#2a78d6" font-size="12">partial swap</text>
+        </g>
+        <g font-size="12" fill="#5b6475">
+          <text x="20" y="62">city 2</text><text x="20" y="112">city 3</text><text x="20" y="162">city 4</text>
+        </g>
+        <g stroke="#d9dde5" fill="#fff">
+          <rect x="70" y="40" width="40" height="40"/><rect x="110" y="40" width="40" height="40"/><rect x="150" y="40" width="40" height="40"/>
+          <rect x="70" y="90" width="40" height="40"/><rect x="110" y="90" width="40" height="40"/><rect x="150" y="90" width="40" height="40"/>
+          <rect x="70" y="140" width="40" height="40"/><rect x="110" y="140" width="40" height="40"/><rect x="150" y="140" width="40" height="40"/>
+          <rect x="260" y="40" width="40" height="40"/><rect x="300" y="40" width="40" height="40"/><rect x="340" y="40" width="40" height="40"/>
+          <rect x="260" y="90" width="40" height="40"/><rect x="300" y="90" width="40" height="40"/><rect x="340" y="90" width="40" height="40"/>
+          <rect x="260" y="140" width="40" height="40"/><rect x="300" y="140" width="40" height="40"/><rect x="340" y="140" width="40" height="40"/>
+        </g>
+        <g fill="#2a78d6">
+          <rect x="74" y="44" width="32" height="32" rx="4"/><rect x="114" y="94" width="32" height="32" rx="4"/><rect x="154" y="144" width="32" height="32" rx="4"/>
+          <rect x="304" y="44" width="32" height="32" rx="4"/><rect x="264" y="94" width="32" height="32" rx="4"/><rect x="344" y="144" width="32" height="32" rx="4"/>
+        </g>
+        <path d="M 195 120 L 252 120" stroke="#2a78d6" stroke-width="2" marker-end="url(#m)"/>
+        <defs><marker id="m" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#2a78d6"/></marker></defs>
+        <g font-size="12" fill="#5b6475" text-anchor="middle">
+          <text x="90" y="200">pos 1</text><text x="130" y="200">pos 2</text><text x="170" y="200">pos 3</text>
+          <text x="280" y="200">pos 1</text><text x="320" y="200">pos 2</text><text x="360" y="200">pos 3</text>
+        </g>
+        <text x="200" y="240" font-size="12.5" fill="#1c2230" text-anchor="middle">Cities 2 and 3 trade places: each row and column keeps one 1.</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- 4. Trap -->
+<section class="slide">
+  <div class="kicker">A trap worth knowing</div>
+  <h1>A 100% score that was luck</h1>
+  <div class="cols">
+    <div>
+      <ul>
+        <li>First version: start from one trip, apply one layer.</li>
+        <li>From a single trip, the optimiser drove the swap angles to 0 or 90 degrees: a fixed reordering of the start trip, with no mixing.</li>
+        <li>That permutation does not depend on the map. It scored <b>100%</b> best trip on two maps and <b>0%</b> on six others.</li>
+      </ul>
+    </div>
+    <div>
+      <div class="callout">Fix: start from an exactly even mix of all trips. Verified: each of the 24 five-city trips has probability 0.0417 (1/24), and 0% are broken.</div>
+      <p class="small muted" style="margin-top:0.25in">Lesson: when a result is perfect on some inputs and zero on others, check whether the method looked at the input at all.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 5. Results -->
+<section class="slide">
+  <div class="kicker">Results on the starter's own maps</div>
+  <h1>0% broken trips; the best trip dominates at 4 cities</h1>
+  <div class="cols wide-left">
+    <div class="figbox"><img class="fig" src="img/tsp_cell8_0.png" alt="Best-trip share by method for 4 and 5 cities"></div>
+    <div>
+      <table class="small">
+        <tr><th>Method</th><th class="num">Broken</th><th class="num">Best trip</th><th class="num">Mean / optimal</th></tr>
+        <tr><td colspan="4"><b>4 cities</b></td></tr>
+        <tr><td>Starter, p = 2</td><td class="num">83.5%</td><td class="num">5.8%</td><td class="num">-</td></tr>
+        <tr><td>Ours, p = 1</td><td class="num">0%</td><td class="num">47.8%</td><td class="num">1.217</td></tr>
+        <tr class="hl"><td>Ours, p = 3</td><td class="num">0%</td><td class="num">88.8%</td><td class="num">1.034</td></tr>
+        <tr><td colspan="4"><b>5 cities</b></td></tr>
+        <tr><td>Starter, p = 2</td><td class="num">94.6%</td><td class="num">0.5%</td><td class="num">-</td></tr>
+        <tr><td>Ours, p = 1</td><td class="num">0%</td><td class="num">13.6%</td><td class="num">1.468</td></tr>
+        <tr class="hl"><td>Ours, p = 3</td><td class="num">0%</td><td class="num">20.8%</td><td class="num">1.331</td></tr>
+      </table>
+      <p class="small" style="margin-top:0.15in">5 cities varies by map: 0.5%, 4.7%, 57%. Shallow circuits can settle on a near-best trip instead of the best one.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 6. Cost and size -->
+<section class="slide">
+  <div class="kicker">The price, and how far it goes</div>
+  <h1>Valid by design costs about 5x the gates</h1>
+  <div class="cols">
+    <div>
+      <table class="small">
+        <tr><th>Cities</th><th class="num">Qubits</th><th class="num">Starter p=1 CX</th><th class="num">Ours p=1 CX</th><th class="num">Even start CX</th></tr>
+        <tr><td>4</td><td class="num">9</td><td class="num">60</td><td class="num">295</td><td class="num">125</td></tr>
+        <tr><td>5</td><td class="num">16</td><td class="num">168</td><td class="num">854</td><td class="num">350</td></tr>
+        <tr><td>6</td><td class="num">25</td><td class="num">360</td><td class="num">1,862</td><td class="num">750</td></tr>
+      </table>
+      <p class="small" style="margin-top:0.2in">Most of the extra cost is the multi-controlled rotations in each swap and the even-start network.</p>
+      <p class="small"><b>6 cities</b> (25 qubits, 1,000 samples per circuit on a matrix-product-state simulator): one layer moved mean / optimal from 1.447 to 1.424.
+         7 cities took 195 s per evaluation against 4.5 s: an even mix of 720 trips is highly entangled.</p>
+    </div>
+    <div>
+      <h2>Larger maps: 3-city quantum windows</h2>
+      <table class="small">
+        <tr><th>Cities</th><th class="num">Nearest neighbour</th><th class="num">+ quantum windows</th><th class="num">+ 2-opt</th></tr>
+        <tr><td>8</td><td class="num">1.000</td><td class="num">1.000</td><td class="num">1.000</td></tr>
+        <tr><td>10</td><td class="num">1.305</td><td class="num">1.129</td><td class="num">1.129</td></tr>
+        <tr><td>12</td><td class="num">1.410</td><td class="num">1.357</td><td class="num">1.122</td></tr>
+      </table>
+      <p class="small muted" style="margin-top:0.1in">Ratio to the optimal length (Held-Karp). Each window is a 9-qubit circuit.</p>
+      <div class="callout warn">Classical 2-opt matches the quantum windows at 10 cities and beats them at 12.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 7. Conclusions -->
+<section class="slide">
+  <div class="kicker">Conclusions</div>
+  <h1>Structure beats penalties; classical methods still win at this size</h1>
+  <ul>
+    <li><b>0% broken trips</b> at every size, against 84 to 95% for the starter. The optimiser works only on trip length.</li>
+    <li><b>Depth helps.</b> Adding a layer never made the mean trip longer. At 4 cities the best trip reaches 80 to 92% (mean 89%) at p = 3.</li>
+    <li><b>The cost is gates and qubits:</b> about 5x the CX of the starter, and (n-1)<sup>2</sup> qubits, so larger maps need decomposition or a more compact encoding.</li>
+    <li><b>Honest scaling:</b> exact dynamic programming handles about 20 cities and 2-opt / Lin-Kernighan go far beyond. The quantum argument is structural: a constraint-preserving circuit wastes no shots on invalid answers, and that matters more as the valid fraction shrinks.</li>
+  </ul>
+  <div class="footer"><span>Notebook: optimization/tsp_flos_cousin.ipynb. References: Hadfield et al., Algorithms 12, 34 (2019); Zhou et al., PRX 10, 021067 (2020); Barkoutsos et al., Quantum 4, 256 (2020); Egger et al., Quantum 5, 479 (2021).</span></div>
+</section>
+
+</body>
+</html>
