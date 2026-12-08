@@ -1,0 +1,5 @@
+# Extra packages for the TSP and science notebooks (optimization/, science/).
+# Install after requirements.txt: python -m pip install -r requirements-notebooks.txt
+scipy==1.18.1
+networkx==3.7
+qiskit-optimization==0.7.0
