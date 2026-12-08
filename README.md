@@ -61,7 +61,7 @@ python tools/check_setup.py
 
 | To do this | Run |
 |---|---|
-| Solve one tier | `python submissions/Flos_Cousin/tier01/solution.py` (change the tier number) |
+| Solve one tier and check its answer | `python flos_dev/run_tier.py . 1` (the last number is the tier) |
 | Check all ten tiers locally | `python tools/check_submission.py submissions/Flos_Cousin` |
 | Show only the gate metrics | `python tools/check_submission.py submissions/Flos_Cousin --metrics-only` |
 | Open the notebooks | `jupyter notebook`, then open a `tier*/starter.ipynb`, `optimization/tsp_flos_cousin.ipynb`, or `science/tfim_flos_cousin.ipynb` |

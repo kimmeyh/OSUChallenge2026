@@ -15,4 +15,4 @@
 2. [Traveling salesman with QAOA](slides/02_tsp_qaoa.pdf)
 3. [Finding a quantum phase transition](slides/03_quantum_phase_transition.pdf)
 
-Run any tier from the repo root, for example `python submissions/Flos_Cousin/tier08/solution.py`, or check them all with `python tools/check_submission.py submissions/Flos_Cousin`.
+Run any tier from the repo root, for example `python flos_dev/run_tier.py . 8` (or `python -m submissions.Flos_Cousin.tier08.solution`), or check them all with `python tools/check_submission.py submissions/Flos_Cousin`.
